@@ -1,0 +1,36 @@
+# Build context is the REPO ROOT, so this file must live here — a .dockerignore
+# inside docker/ is never consulted.
+
+# Data and artifacts come from S3 channels at runtime. Baking them into the
+# image bloats every layer and, worse, lets a stale copy silently win over the
+# mounted channel if a path is ever misconfigured.
+data/
+artifacts/
+logs/
+*.joblib
+*.csv
+*.parquet
+
+# Python noise
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# Tooling
+.git/
+.gitignore
+.dvc/
+.vscode/
+.idea/
+*.log
+
+# The Dockerfiles themselves are not needed inside the image. docker/train is
+# the exception — training.Dockerfile copies it explicitly.
+docker/*.Dockerfile
+docker/docker-compose.yml
+README*

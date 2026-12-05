@@ -1,0 +1,54 @@
+# Local emulation of the SageMaker Pipeline — one service per step, each using
+# its own image, with volumes mounted exactly where SageMaker would mount them.
+#
+#   docker compose -f docker/docker-compose.yml run --rm preprocessing
+#   docker compose -f docker/docker-compose.yml run --rm training
+#   docker compose -f docker/docker-compose.yml run --rm evaluation
+#
+# The handoffs are the same as in the real pipeline: preprocessing's output
+# channel becomes training's input channels, and training's model dir becomes
+# evaluation's model input channel.
+
+name: ml-pipeline
+
+services:
+  # --- Processing job --------------------------------------------------------
+  preprocessing:
+    build:
+      context: ..                       # repo root, so src/ is in context
+      dockerfile: docker/preprocessing.Dockerfile
+    image: ml-preprocessing:local
+    volumes:
+      - ../data:/opt/ml/processing/input:ro
+      - ../artifacts/processing:/opt/ml/processing/output
+
+  # --- Training job ----------------------------------------------------------
+  # Note the explicit `train` command: that is what SageMaker appends, and this
+  # image has no ENTRYPOINT, so the local run must supply it too.
+  training:
+    build:
+      context: ..
+      dockerfile: docker/training.Dockerfile
+    image: ml-training:local
+    command: ["train"]
+    environment:
+      SM_CHANNEL_TRAIN: /opt/ml/input/data/train
+      SM_CHANNEL_VALIDATION: /opt/ml/input/data/validation
+      SM_MODEL_DIR: /opt/ml/model
+      SM_OUTPUT_DATA_DIR: /opt/ml/output/data
+    volumes:
+      - ../artifacts/processing/train:/opt/ml/input/data/train:ro
+      - ../artifacts/processing/validation:/opt/ml/input/data/validation:ro
+      - ../artifacts/models:/opt/ml/model
+      - ../artifacts/output:/opt/ml/output/data
+
+  # --- Processing job (model arrives as an INPUT, not from SM_MODEL_DIR) ------
+  evaluation:
+    build:
+      context: ..
+      dockerfile: docker/evaluation.Dockerfile
+    image: ml-evaluation:local
+    volumes:
+      - ../artifacts/models:/opt/ml/processing/input/model:ro
+      - ../data:/opt/ml/processing/input/test:ro
+      - ../artifacts/reports:/opt/ml/processing/output

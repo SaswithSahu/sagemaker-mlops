@@ -1,0 +1,14 @@
+# Pinned exactly, not with >=, on purpose.
+#
+# The three images are built independently and may be built weeks apart. A
+# floating pin lets the training image get one scikit-learn and the evaluation
+# image another; the model.joblib written by the first can then fail to
+# unpickle in the second. Loading already warns on a version mismatch, but the
+# pin is what prevents it.
+#
+# Bump deliberately, rebuild all three images together, and retrain.
+
+numpy==2.4.6
+pandas==3.1.2
+scikit-learn==1.9.1
+joblib==1.6.0

@@ -1,0 +1,149 @@
+# ---------------------------------------------------------------------------
+# ML artifacts — everything the pipeline generates
+# ---------------------------------------------------------------------------
+# artifacts/ is ~20MB per run (a 300-tree forest). Binary blobs that change on
+# every run are the fastest way to make a repo unclonable, and they are already
+# reproducible from data + config + code.
+artifacts/
+
+# Serialised models/transforms anywhere else they land
+*.joblib
+*.pkl
+*.pickle
+*.h5
+*.onnx
+*.pt
+*.pth
+*.model
+model.tar.gz
+output.tar.gz
+
+# ---------------------------------------------------------------------------
+# Data
+# ---------------------------------------------------------------------------
+# data/train.csv and data/test.csv ARE tracked: they are the small source
+# datasets (184KB total) and the pipeline never writes into data/ — processed
+# splits go to artifacts/processing/.
+#
+# Derived or bulky data, wherever it appears:
+data/**/processed/
+data/**/interim/
+data/**/external/
+data/**/*.parquet
+data/**/*.feather
+data/**/*.arrow
+data/**/*.zip
+data/**/*.gz
+data/**/*.db
+data/**/*.sqlite*
+
+# If the datasets outgrow git, switch to DVC (already installed) and swap the
+# note above for these three lines:
+# /data/*
+# !/data/*.dvc
+# !/data/.gitignore
+
+# ---------------------------------------------------------------------------
+# Logs
+# ---------------------------------------------------------------------------
+logs/
+*.log
+*.log.[0-9]
+
+# ---------------------------------------------------------------------------
+# Secrets and cloud credentials
+# ---------------------------------------------------------------------------
+# Nothing here should ever reach a remote. A leaked AWS key in git history
+# survives deleting the file — it has to be rotated, so keep it out entirely.
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials
+.aws/
+.boto
+secrets.y*ml
+*_credentials.json
+service-account*.json
+
+# ---------------------------------------------------------------------------
+# Python
+# ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib60/
+parts/
+sdist/
+wheels/
+*.egg-info/
+*.egg
+.installed.cfg
+MANIFEST
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+.python-version
+
+# Test / type / lint caches
+.pytest_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.mypy_cache/
+.dmypy.json
+.pyre/
+.ruff_cache/
+
+# ---------------------------------------------------------------------------
+# Notebooks
+# ---------------------------------------------------------------------------
+.ipynb_checkpoints/
+*-checkpoint.ipynb
+
+# ---------------------------------------------------------------------------
+# DVC — track the config, never the cache
+# ---------------------------------------------------------------------------
+/.dvc/cache/
+/.dvc/tmp/
+/.dvc/plots/
+.dvcignore~
+
+# ---------------------------------------------------------------------------
+# Experiment tracking
+# ---------------------------------------------------------------------------
+mlruns/
+mlartifacts/
+wandb/
+.neptune/
+catboost_info/
+
+# ---------------------------------------------------------------------------
+# Editors and OS
+# ---------------------------------------------------------------------------
+.vscode/
+!.vscode/settings.json
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
