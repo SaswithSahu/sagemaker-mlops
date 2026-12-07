@@ -1,0 +1,62 @@
+
+name: Build and Push MLOps Images
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: us-east-1
+  AWS_ACCOUNT_ID: "110053776667"
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::110053776667:role/github-actions
+          aws-region: us-east-1
+
+      - name: Login to Amazon ECR
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Build and push all images
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          IMAGE_TAG="${GITHUB_SHA}"
+
+          build_and_push() {
+            local dockerfile="$1"
+            local repository="$2"
+
+            local image_uri="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com/${repository}:${IMAGE_TAG}"
+
+            echo "Building ${repository}..."
+
+            docker build \
+              --file "${dockerfile}" \
+              --tag "${image_uri}" \
+              .
+
+            echo "Pushing ${repository}..."
+
+            docker push "${image_uri}"
+          }
+
+          build_and_push docker/preprocessing.Dockerfile mlops-preprocessing
+          build_and_push docker/training.Dockerfile mlops-training
+          build_and_push docker/evaluation.Dockerfile mlops-evaluation
